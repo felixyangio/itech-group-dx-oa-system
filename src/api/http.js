@@ -18,21 +18,23 @@ class Http {
     });
   }
 
+  _handleError(err) {
+    if (err.response) {
+      return err.response.data?.detail || "Request failed";
+    }
+    if (err.code === "ECONNABORTED") {
+      return "Request timed out, please check the network connection";
+    }
+    return "Unable to connect to the server, please try again later";
+  }
+
   post(path, data) {
-    // path: /auth/login
-    // url: http://127.0.0.1:8000/auth/login
-    // return this.instance.post(path, data)
     return new Promise(async (resolve, reject) => {
       try {
         let result = await this.instance.post(path, data);
         resolve(result.data);
       } catch (err) {
-        try {
-          let detail = err.response.data.detail;
-          reject(detail);
-        } catch {
-          reject("Server Error");
-        }
+        reject(this._handleError(err));
       }
     });
   }
@@ -43,8 +45,7 @@ class Http {
         let result = await this.instance.get(path, { params });
         resolve(result.data);
       } catch (err) {
-        let detail = err.response.data.detail;
-        reject(detail);
+        reject(this._handleError(err));
       }
     });
   }
@@ -55,8 +56,7 @@ class Http {
         let result = await this.instance.put(path, data);
         resolve(result.data);
       } catch (err) {
-        let detail = err.response.data.detail;
-        reject(detail);
+        reject(this._handleError(err));
       }
     });
   }
@@ -67,8 +67,7 @@ class Http {
         let result = await this.instance.delete(path);
         resolve(result);
       } catch (err) {
-        let detail = err.response.data.detail;
-        reject(detail);
+        reject(this._handleError(err));
       }
     });
   }
@@ -82,8 +81,7 @@ class Http {
         });
         resolve(result);
       } catch (err) {
-        let detail = err.response.data.detail;
-        reject(detail);
+        reject(this._handleError(err));
       }
     });
   }
